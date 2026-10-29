@@ -8,7 +8,7 @@ related_docs:
   - blueprints/README.md
   - old/modernization.md
 keywords: [status, 狀態, 進度, todo, backlog, in-progress, blocked, done, roadmap]
-last_updated: 2026-08-03T17:37+08:00
+last_updated: 2026-10-29T14:05+08:00
 ---
 
 > 本檔由 Claude **自動維護**。任務開始/完成/卡住都必須更新。詳細規則見 [../CLAUDE.md](../CLAUDE.md) 「狀態追蹤規則」。
@@ -97,9 +97,10 @@ last_updated: 2026-08-03T17:37+08:00
 
 ## 🚧 Blocked
 
-（目前無）
-
-（目前無）
+- [ ] **客戶前台 header 選單換成新官網（20Skin-website）結構** — 已在 `staging` 分支完成（`ng build` 通過）[design/frontend-customer.md](design/frontend-customer.md) §外殼／視覺
+  - Blocker：新官網還沒上線。現在 `www.20skin.tw` 仍是舊的 PHP 站，新網址（`/about/`、`/concerns/`…）會 404
+  - Waiting on：新官網切 DNS 上線 → 把 `staging` merge 回 `main` 並部署
+  - Started：2026-10-29
 
 ## ✅ Recently Done
 
