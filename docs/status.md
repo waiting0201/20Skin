@@ -8,7 +8,7 @@ related_docs:
   - blueprints/README.md
   - old/modernization.md
 keywords: [status, 狀態, 進度, todo, backlog, in-progress, blocked, done, roadmap]
-last_updated: 2026-11-04T15:10+08:00
+last_updated: 2026-11-04T15:20+08:00
 ---
 
 > 本檔由 Claude **自動維護**。任務開始/完成/卡住都必須更新。詳細規則見 [../CLAUDE.md](../CLAUDE.md) 「狀態追蹤規則」。
@@ -20,11 +20,7 @@ last_updated: 2026-11-04T15:10+08:00
 
 > 一次最多 3–5 項
 
-- [ ] **台中院永久關閉客戶端線上預約** — 程式＋infra 參數已完成（本機驗證通過），**待部署** [blueprints/customer-booking.md](blueprints/customer-booking.md) §台中院永久關閉線上預約
-  - 裁示：健保＋美容全關、前台完全隱藏台中、既有預約保留；用設定開關 `Booking:ClosedBranchIds`（不動 `Branchs.IsEnabled`，避免後台會員篩選少台中、且 API 原本擋不住）
-  - 已驗證（本機 func + reused DB）：`/api/branches` 不含台中；台中 `check-availability`→「此分院已停止線上預約」、`POST /api/appointments`→`BRANCH_BOOKING_CLOSED`；二林照常。`dotnet build`/`test` 與 `az bicep build` 通過
-  - 剩餘：①API 部署（獨立分支 `feature/close-taichung-booking` → `main`，不含 `staging` 的 header 改動）②執行 deploy-infra `mode=apply` 寫入 `Booking__ClosedBranchIds`——兩者缺一不可（只部署 API 而沒 apply infra，設定為空＝不生效）
-  - Started：2026-11-04
+（目前無）
 
 ## 📋 Backlog
 
@@ -101,6 +97,11 @@ last_updated: 2026-11-04T15:10+08:00
 
 ## 🚧 Blocked
 
+- [ ] **台中院永久關閉客戶端線上預約** — 程式已上線（commit `91ba71b`，deploy-api run 41789559032 成功），**正式環境尚未生效** [blueprints/customer-booking.md](blueprints/customer-booking.md) §台中院永久關閉線上預約
+  - Blocker：設定 `Booking__ClosedBranchIds` 需 deploy-infra `mode=apply` 才會寫入正式 Function App；Claude 觸發 apply 被權限機制擋下，需使用者手動執行
+  - 已確認：deploy-infra whatif（run 41789591008）App Settings 只新增 `Booking__ClosedBranchIds`，其餘差異皆為 [design/infrastructure.md](design/infrastructure.md) 已查證的雜訊
+  - Waiting on：使用者執行 `gh workflow run deploy-infra.yml --ref main -f mode=apply` → 驗證正式前台分院列表不含台中
+  - Started：2026-11-04
 （目前無）
 
 （目前無）
