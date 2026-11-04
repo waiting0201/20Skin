@@ -14,7 +14,7 @@ related_docs:
   - ../conventions.md
   - ../old/design/infrastructure.md
 keywords: [infrastructure, deploy, azure, static-web-apps, functions, flex-consumption, blob, key-vault, managed-identity, oidc, github-actions, bicep, timer, ci-cd, cors, sms-flags]
-last_updated: 2026-08-02
+last_updated: 2026-11-04
 status: active
 ---
 
@@ -202,8 +202,13 @@ Managed Identity 取得 `Key Vault Secrets User`）。**實際機密值一律由
 | `Sms-Password` | `Sms:Password`（`Sms__Password` KV reference） | 智邦密碼 | 同上 |
 
 非機密的一般設定（`Jwt:Issuer`/`Jwt:Audience`/`Jwt:AccessTokenMinutes`/`Recaptcha:MinScore`/
-`Booking:DuplicateWindowDaysByBranch:*`/`Periods:BranchIdByAlias:*`）直接寫在 Bicep 的 App Settings，
+`Booking:DuplicateWindowDaysByBranch:*`/`Booking:ClosedBranchIds`/`Periods:BranchIdByAlias:*`）直接寫在 Bicep 的 App Settings，
 不進 Key Vault（比照 [security.md](security.md) 機密判斷原則：只有「洩漏會造成可利用風險」的值才進 KV）。
+
+> **`Booking:ClosedBranchIds`（2026-11-04）**：關閉客戶端線上預約的分院，`infra/main.parameters.json`
+> `bookingClosedBranchIds`（BranchID 陣列）→ Bicep `join(..., ',')` → 單一 App Setting
+> `Booking__ClosedBranchIds`（名稱不含 GUID，避開 Flex Consumption 連字號限制）。目前值＝台中院
+> `e65f4720-…`。**需執行 deploy-infra（mode=apply）才會寫到正式 Function App**；重新開放＝從陣列移除後再 apply。
 
 > **`Booking:DuplicateWindowDaysByBranch:*` / `Periods:BranchIdByAlias:*` 需要真實 prod DB 的
 > `Branchs.BranchID`**：這些 GUID 是既有資料表的實際主鍵值，本機開發用的值不保證等於正式環境

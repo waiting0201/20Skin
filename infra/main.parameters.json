@@ -19,6 +19,12 @@
         "e65f4720-82a3-498a-9447-fb5dc910999e": 2
       }
     },
+    "bookingClosedBranchIds": {
+      "comment": "關閉客戶端線上預約的分院 BranchID。2026-11-04 台中院（Ta）永久關閉線上預約（健保＋美容），既有預約保留。",
+      "value": [
+        "e65f4720-82a3-498a-9447-fb5dc910999e"
+      ]
+    },
     "periodsBranchIdByAlias": {
       "value": {
         "Ta": "e65f4720-82a3-498a-9447-fb5dc910999e",

@@ -14,9 +14,21 @@ related_docs:
   - ../design/database-design.md
   - sms-reminder.md
   - questionnaire.md
-keywords: [booking, appointment, capacity, outpatient-number, duplicate, cancel, doctor, designated, numbered-slot, erlin-mode]
-last_updated: 2026-08-03
+keywords: [booking, appointment, capacity, outpatient-number, duplicate, cancel, doctor, designated, numbered-slot, erlin-mode, closed-branch, 關閉預約, 台中關閉]
+last_updated: 2026-11-04
 ---
+
+## 台中院永久關閉線上預約（2026-11-04 決策）
+
+**使用者裁示**：台中院**永久**關閉客戶端線上預約，健保（Skin）＋美容（Cosmetic）全關；前台分院列表**完全隱藏**台中；**既有台中預約保留不動**（照常報到，客戶仍可在前台查詢/取消）。
+
+**做法：設定驅動的「線上預約關閉分院」開關**，不動 `Branchs.IsEnabled`。
+- 為什麼不用 `Branchs.IsEnabled=0`：①該旗標同時餵後台會員列表的分院篩選（`GET /api/admin/branches?enabled`），停用會讓後台也看不到台中；②預約讀寫 API 原本都不檢查 `IsEnabled`，只關它等於只把前台入口藏起來，舊分頁或直接呼叫 API 仍能建立預約。
+- 設定：`Booking:ClosedBranchIds`＝逗號分隔的 `Branchs.BranchID`（`BookingOptions.ClosedBranchIds`，由 `Program.cs` `ReadClosedBranchIds` 解析）；正式環境由 `infra/main.parameters.json` `bookingClosedBranchIds` 陣列 → App Setting `Booking__ClosedBranchIds`。
+- 生效點（只影響客戶端「新」預約）：`GET /api/branches` 濾掉；`GET /api/rosters`、`/api/rosters/doctors` 回空陣列；`POST /api/rosters/check-availability` 回 `available=false`＋「此分院已停止線上預約」；`POST /api/appointments` 拋 `BRANCH_BOOKING_CLOSED`。
+- 不受影響：`GET /api/appointments`（列表/詳情）、`POST /api/appointments/{id}/cancel`、後台排班/預約維護/會員/儀表板/簡訊排程（既有台中預約前一天提醒照常依 SMS 開關運作）。
+- 前端未改：分院列表由 API 驅動，自然不出現台中；若有人留著 sessionStorage 中的台中流程，時段查詢回空、送出被後端擋下。
+- 重新開放：把該 BranchID 從設定移除後重新套用 infra（正式）即可，無需改程式。
 
 ## 台中特定診療項目「二林模式」＋配號時段概念（2026-07-04）
 

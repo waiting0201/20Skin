@@ -11,6 +11,8 @@ public sealed class BookingService(IDbConnectionFactory db, BookingOptions optio
 {
     private static DateTime TaiwanNow => DateTime.UtcNow.AddHours(8);
 
+    internal const string BookingClosedMessage = "此分院已停止線上預約";
+
     public async Task<IReadOnlyList<BranchDto>> GetEnabledBranchesAsync(CancellationToken ct = default)
     {
         const string sql = """
@@ -19,7 +21,8 @@ public sealed class BookingService(IDbConnectionFactory db, BookingOptions optio
             """;
         using var conn = db.Create();
         var rows = await conn.QueryAsync<BranchDto>(new CommandDefinition(sql, cancellationToken: ct));
-        return rows.AsList();
+        // 關閉線上預約的分院（BookingOptions.ClosedBranchIds）不出現在客戶前台分院列表
+        return rows.Where(b => !options.IsClosed(b.BranchId)).ToList();
     }
 
     /// <summary>
@@ -51,6 +54,7 @@ public sealed class BookingService(IDbConnectionFactory db, BookingOptions optio
     {
         // 週日不開放預約（沿用舊系統 GetRosters/GetDoctorRosters 的 dt.DayOfWeek != Sunday 判斷）
         if (date.DayOfWeek == DayOfWeek.Sunday) return Array.Empty<TimeSlotDto>();
+        if (options.IsClosed(branchId)) return Array.Empty<TimeSlotDto>();
 
         var dayStart = date.Date;
         var dayEnd = dayStart.AddDays(1);
@@ -135,6 +139,8 @@ public sealed class BookingService(IDbConnectionFactory db, BookingOptions optio
     public async Task<IReadOnlyList<DoctorDto>> GetDoctorsAsync(
         Guid branchId, string clinic, Guid categoryId, DateTime date, CancellationToken ct = default)
     {
+        if (options.IsClosed(branchId)) return Array.Empty<DoctorDto>();
+
         var dayStart = date.Date;
         var dayEnd = dayStart.AddDays(1);
         const string sql = """
@@ -156,6 +162,9 @@ public sealed class BookingService(IDbConnectionFactory db, BookingOptions optio
     public async Task<CheckAvailabilityResult> CheckDuplicateAsync(
         Guid memberId, Guid branchId, string clinic, DateTime date, CancellationToken ct = default)
     {
+        if (options.IsClosed(branchId))
+            return new CheckAvailabilityResult(false, BookingClosedMessage);
+
         // 台中分院（Ta 別名）獨立規則：預約日期＝當日一律不可預約，與重複視窗天數設定無關
         // （沿用舊系統 AjaxController.CheckAppointmentDate 對台中分院 cp==0 即 result=false 的判斷）
         if (branchAliases.AliasFor(branchId) == "Ta" && date.Date == TaiwanNow.Date)

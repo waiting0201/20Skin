@@ -39,6 +39,9 @@ param maximumInstanceCount int = 40
 ''')
 param bookingDuplicateWindowDaysByBranch object = {}
 
+@description('關閉客戶端線上預約的分院 BranchID 清單，以逗號串成單一 App Setting `Booking__ClosedBranchIds`')
+param bookingClosedBranchIds array = []
+
 @description('客戶前台預約流程用的分院別名 → Branchs.BranchID 對照（同上，須查真實 DB 填入）')
 param periodsBranchIdByAlias object = {
   Ta: ''
@@ -166,6 +169,7 @@ resource functionApp 'Microsoft.Web/sites@2023-12-01' = {
 
         // ---- 分院設定：單一 JSON 字串（見上方 var 宣告的說明，取代逐分院攤平 App Setting）----
         Booking__DuplicateWindowDaysByBranchJson: bookingWindowJson
+        Booking__ClosedBranchIds: join(bookingClosedBranchIds, ',')
         Periods__BranchIdByAliasJson: periodsAliasJson
     }
   }

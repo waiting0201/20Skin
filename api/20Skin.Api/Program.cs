@@ -101,6 +101,7 @@ builder.Services.AddScoped<Skin.Services.Dashboard.IDashboardAdminService, Skin.
 builder.Services.AddSingleton(new BookingOptions
 {
     DuplicateWindowDaysByBranch = ReadBookingWindowMap(config),
+    ClosedBranchIds = ReadClosedBranchIds(config),
 });
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
@@ -173,3 +174,11 @@ static Dictionary<string, int> ReadBookingWindowMap(IConfiguration config)
     }
     return map;
 }
+
+// 逗號分隔的 BranchID（單一字串 App Setting，名稱不含 GUID，避開 Flex Consumption 連字號限制）
+static HashSet<Guid> ReadClosedBranchIds(IConfiguration config)
+    => (config["Booking:ClosedBranchIds"] ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(v => Guid.TryParse(v, out var g) ? g : Guid.Empty)
+        .Where(g => g != Guid.Empty)
+        .ToHashSet();

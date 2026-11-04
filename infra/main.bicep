@@ -46,6 +46,9 @@ param deployRoleAssignments bool = false
 @description('重複預約視窗天數，key 為既有 Branchs.BranchID GUID，需查真實 prod DB 填入')
 param bookingDuplicateWindowDaysByBranch object = {}
 
+@description('關閉客戶端線上預約的分院 BranchID 清單（前台隱藏 + API 擋新預約；既有預約不受影響）')
+param bookingClosedBranchIds array = []
+
 @description('分院別名 → Branchs.BranchID 對照，需查真實 prod DB 填入')
 param periodsBranchIdByAlias object = {
   Ta: ''
@@ -178,6 +181,7 @@ module functionApp 'modules/function-app.bicep' = {
       additionalCorsOrigins
     )
     bookingDuplicateWindowDaysByBranch: bookingDuplicateWindowDaysByBranch
+    bookingClosedBranchIds: bookingClosedBranchIds
     periodsBranchIdByAlias: periodsBranchIdByAlias
   }
   // keyVaultName 只是字串參數（非 module output），Bicep 不會自動推導出對 keyVault module 的相依性，

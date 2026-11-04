@@ -19,6 +19,8 @@ public sealed partial class AppointmentService(
     public async Task<CreateAppointmentResult> CreateAsync(Guid memberId, CreateAppointmentRequest req, CancellationToken ct = default)
     {
         if (req.Amount < 1) throw new BusinessException("預約人數至少 1 人", "INVALID_AMOUNT");
+        if (options.IsClosed(req.BranchId))
+            throw new BusinessException(BookingService.BookingClosedMessage, "BRANCH_BOOKING_CLOSED");
 
         var dayStart = req.AppointmentDate.Date;
         var dayEnd = dayStart.AddDays(1);
