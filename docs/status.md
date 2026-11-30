@@ -8,7 +8,7 @@ related_docs:
   - blueprints/README.md
   - old/modernization.md
 keywords: [status, 狀態, 進度, todo, backlog, in-progress, blocked, done, roadmap]
-last_updated: 2026-11-04T15:20+08:00
+last_updated: 2026-11-30T12:00+08:00
 ---
 
 > 本檔由 Claude **自動維護**。任務開始/完成/卡住都必須更新。詳細規則見 [../CLAUDE.md](../CLAUDE.md) 「狀態追蹤規則」。
@@ -102,12 +102,13 @@ last_updated: 2026-11-04T15:20+08:00
   - 已確認：deploy-infra whatif（run 41789591008）App Settings 只新增 `Booking__ClosedBranchIds`，其餘差異皆為 [design/infrastructure.md](design/infrastructure.md) 已查證的雜訊
   - Waiting on：使用者執行 `gh workflow run deploy-infra.yml --ref main -f mode=apply` → 驗證正式前台分院列表不含台中
   - Started：2026-11-04
-（目前無）
-
-（目前無）
 
 ## ✅ Recently Done
 
+- [x] **客戶前台 header 選單換成新官網（20Skin-website）結構** — Done 2026-11-30 [design/frontend-customer.md](design/frontend-customer.md) §外殼／視覺
+  - **緣起**：官網改版為 `20Skin-website`（Nuxt），2026-10-29 先在 `staging` 分支把 header／側欄選單改成照抄新官網 `menu.json`（commit `04fcd27`），因新網址在舊 PHP 站會 404 而卡在 Blocked。
+  - **解除**：使用者告知新官網已上線 → merge `staging` 回 `main` 並 push（push 觸發 `deploy-web-customer`）。
+  - **驗證**：merge 前對 `https://www.20skin.tw` 逐一 curl 選單全部 28 個網址皆 200，對照不存在路徑回 404（排除 soft-404）。**未做**：部署後瀏覽器實測。
 - [x] **客戶前台下架「指定醫師」欄位，改為臨櫃告知** — Done 2026-08-03 [blueprints/customer-booking.md](blueprints/customer-booking.md) §指定醫師：客戶前台已下架、[design/frontend-customer.md](design/frontend-customer.md)、[gotchas.md](gotchas.md) §孤兒班表
   - **緣起**：使用者要求把前台預約表單的「指定醫師」欄位刪掉，並補一句「指定醫師請在櫃檯報到時主動告知」——需求仍在，只是改由臨櫃處理。
   - **三項裁示**：①移除**僅限前台 UI**（後端 API／DB 欄位／後台顯示全部原封不動，隨時可復原）②後台排班的「需預約」勾選先不動，後果記入 gotchas ③舊預約的醫師名字在前台完成頁／詳情頁繼續顯示。

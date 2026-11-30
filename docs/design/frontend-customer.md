@@ -12,7 +12,7 @@ related_docs:
   - ../old/design/frontend-customer.md
   - ../blueprints/customer-booking.md
 keywords: [frontend, customer, angular, signals, spa, main.css, reservation-store, recaptcha]
-last_updated: 2026-08-03
+last_updated: 2026-10-29
 status: draft
 ---
 
@@ -33,7 +33,11 @@ Angular standalone components · **signals**（state/computed/effect）· Reacti
 ## 外殼 / 視覺（已實作）
 
 - **外框**：`app.ts` + `app.html` 重現舊 `_Layout`/`_Header`/`_Sidebar`/`_Footer`——`<div id="wrapper">` 包含 `<header class="scroll" id="header">` + `<router-outlet>` + `<footer id="footer">`，外接 `<div id="sideBar">`。
-- **導覽列**：原封不動照搬 `_Header.cshtml` markup（`#header > .header_inner > .head_logo + .head_nav + #btn_menu`）；外站連結保持絕對 URL；唯**預約聯繫**頂層改為 `routerLink="/"`。
+- **導覽列**：沿用 `_Header.cshtml` 的 markup 與 class（`#header > .header_inner > .head_logo + .head_nav + #btn_menu`），樣式不動。
+  - **選單內容（2026-10-29 決策，`staging` 分支，待新官網上線後才 merge 回 `main`）**：官網改版為 `20Skin-website`（Nuxt），選單項目改成照抄新官網 `apps/web/content/menu.json` 的 `main`：品牌理念（含新中式美學、彩妝式輕醫美）／肌膚困擾／專業服務／醫師團隊／臻美分享／案例分享／常見問題／診所據點，最後是「線上購物」（外連 20skinshop.com）。
+  - 選單資料集中在 `app.ts` 的 `nav` 陣列，header 與 `#sideBar` 都由它 `@for` 產生，不再各寫一份。路徑寫站內路徑，再由 `url()` 前綴 `https://www.20skin.tw` 轉成絕對網址。
+  - 舊的「預約聯繫」（`routerLink="/"`）拿掉了，因為新官網沒有這一項，官網上的「立即預約」本來就連到本系統。原本放在 `index2.php#about` 這類舊 PHP 網址的連結全部換成新網址。
+  - ⚠️ 新官網的選單可以在它的後台編輯（`MenuItems`），那邊改了這裡**不會自動同步**，得手動更新 `nav`。之所以寫死不去抓：兩個系統分開部署，選單也不常改，為了它跨站抓資料不划算。
 - **側欄開關**：`#sideBar` 預設 `display:none`（main.css 規則），用 signal `sidebarOpen()` 控制 `[style.display]`（舊版純 jQuery `.show()/.hide()`，無對應 CSS class）。`#btn_menu (click)` 觸發 `toggleSidebar()`；`.btn_close (click)` 觸發 `closeSidebar()`。子選單展開狀態沿用 `expanded()` signal + `[style.display]` 控制 `.second-list`。
 - **Templates**：各頁 template 還原舊 `.cshtml` 的 HTML 結構與 class，Razor 語法換成 Angular 綁定，完全無 Tailwind utility class。
 - **登入雙鈕**：`Login` 保留舊「預約查詢 / 進入預約」兩鈕，`submit(dest)` 控制登入後導向（`/appointments` vs `/`）。
