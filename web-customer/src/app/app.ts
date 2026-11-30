@@ -42,7 +42,8 @@ export class App {
   readonly site = 'https://www.20skin.tw';
 
   /**
-   * 行銷主選單，照抄新官網（20Skin-website）`content/menu.json` 的 `main`。
+   * 行銷主選單，照抄正式官網 www.20skin.tw 實際 header（2026-11-30 對齊）。
+   * 注意 20Skin-website repo 的 `content/menu.json` 只是快照，正式站以官網後台 MenuItems 為準。
    * ⚠️ 新官網的選單是後台可編的資料，那邊改了這裡不會跟著變，需手動同步。
    */
   readonly nav: NavItem[] = [
@@ -73,10 +74,10 @@ export class App {
       label: '專業服務',
       href: '/treatments/',
       children: [
-        { label: '光療美顏', href: '/treatments/laser/' },
-        { label: '微針美容', href: '/treatments/microneedle/' },
-        { label: '光電美容', href: '/treatments/photoelectric/' },
-        { label: '醫美保養', href: '/treatments/skincare/' },
+        { label: '針劑微整', href: '/treatments/microneedle/' },
+        { label: '雷射光電', href: '/treatments/photoelectric/' },
+        { label: '抗老緊皺', href: '/treatments/laser/' },
+        { label: '膚質管理', href: '/treatments/skincare/' },
       ],
     },
     { label: '醫師團隊', href: '/team/' },
@@ -90,7 +91,7 @@ export class App {
         { label: '演講授課', href: '/blog/lectures/' },
       ],
     },
-    { label: '案例分享', href: '/cases/' },
+    { label: '允赫齒科', href: '/dental/' },
     { label: '常見問題', href: '/faq/' },
     {
       label: '診所據點',
