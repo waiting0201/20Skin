@@ -1,0 +1,67 @@
+<!-- 標記照抄官網 SiteHeader.vue（class 名稱一致，方便日後對照同步） -->
+<header class="c-header" [class.is-open]="open()">
+  <div class="container">
+    <div class="c-header__row">
+      <a class="c-logo" [href]="site" aria-label="20SKIN 美醫集團，回官網首頁">
+        <img class="c-logo__mark" src="/images/logo-mark.jpg" alt="20SKIN 美醫集團" width="58" height="59">
+      </a>
+
+      <nav class="c-nav" id="siteNav" aria-label="主選單">
+        <ul class="c-nav__list">
+          @for (item of nav; track item.href) {
+            <li
+              class="c-nav__item"
+              [class.has-children]="!!item.children"
+              [class.is-expanded]="expanded() === item.href"
+            >
+              <a class="c-nav__link" [href]="url(item.href)" (click)="onParentClick($event, item)">
+                {{ item.label }}
+                @if (item.children) {
+                  <span class="c-nav__caret" aria-hidden="true">▾</span>
+                }
+              </a>
+              @if (item.children) {
+                <ul class="c-nav__submenu">
+                  @for (child of item.children; track child.href) {
+                    <li class="c-nav__subitem"><a [href]="url(child.href)">{{ child.label }}</a></li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+          <!-- 以下兩項只在行動版抽屜出現 -->
+          <li class="c-nav__item c-nav__item--external">
+            <a class="c-nav__link ext" [href]="shop" target="_blank" rel="noopener external">線上購物</a>
+          </li>
+          <!-- 登出：舊系統無，新增；桌機版登出在首頁標題旁（見 IndexComponent） -->
+          @if (isLoggedIn()) {
+            <li class="c-nav__item c-nav__item--external">
+              <a class="c-nav__link" href="javascript:;" (click)="logout()">登出</a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <div class="c-header__cta">
+        <!-- 官網的「立即預約」連到本系統；在本系統內就是回預約首頁 -->
+        <a class="btn btn--primary btn--sm" routerLink="/" (click)="close()">立即預約</a>
+        <a class="btn btn--line btn--sm ext" [href]="shop" target="_blank" rel="noopener external">線上購物</a>
+      </div>
+
+      <button
+        class="c-hamburger"
+        type="button"
+        [attr.aria-expanded]="open()"
+        aria-controls="siteNav"
+        [attr.aria-label]="open() ? '關閉主選單' : '開啟主選單'"
+        (click)="toggle()"
+      >
+        <span class="c-hamburger__box"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+
+    <div class="c-header__ctabar">
+      <a routerLink="/" (click)="close()">立即預約</a>
+    </div>
+  </div>
+</header>

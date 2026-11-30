@@ -1,0 +1,335 @@
+/* =========================================================================
+   官網 header 樣式，照抄 20Skin-website `public/assets/base.css`
+   §1 Tokens（只取 header 用到的）、§6 Header/Nav、§7 Mobile CTA bar、§10 按鈕。
+   官網規則原樣保留，只做兩處本站專屬調整（以「⚠️ 本站」標註）：
+   1. 定位改 fixed（官網是 sticky）—— 各頁沿用舊版版型，上方留白是照舊的 fixed
+      header 預留的（例如 .block-online .block-item 的 padding-top:10em），
+      改 sticky 會讓 header 佔版面、整頁多出一段空白。
+   2. 隔離舊 main.css 的全域規則（button 固定高度、nav ul 的 clearfix 偽元素、
+      a 的 transition:all、body 宋體字型），否則 flex 選單會多出項目、漢堡鈕變形。
+   本元件為 Angular Emulated encapsulation，規則只作用於 header 內，不外洩。
+   ========================================================================= */
+
+/* -- §1 Tokens -------------------------------------------------------------- */
+:host {
+  --brand:      #1A5490;
+  --brand-600:  #2C5F8A;
+  --brand-700:  #12365C;
+  --brand-050:  #F2F6FA;
+  --ink:        #22262B;
+  --ink-70:     #4A525A;
+  --ink-50:     #6B747C;
+  --line:       #E8EAED;
+  --paper:      #FFFFFF;
+  --fill-hover: #F7F9FA;
+  --line-soft:  #F0F2F4;
+
+  --sp-1: .25rem;
+  --sp-2: .5rem;
+  --sp-3: .75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --shadow-md: 0 16px 40px rgba(18, 54, 92, .09);
+
+  --font-base: "PingFang TC", "Heiti TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --fs-eyebrow: .75rem;
+  --fs-sm:      .875rem;
+  --fs-base:    1rem;
+
+  --container-max: 1200px;
+  --header-h: 88px;
+  --header-h-mobile: 60px;
+  --ctabar-h: 44px;
+
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --dur: .2s;
+
+  display: block;
+}
+
+/* -- ⚠️ 本站：隔離舊 main.css（對應官網 §2 Reset 中 header 用得到的部分）--------
+   一律用「單純元素選擇器」：Angular 會加上 [_ngcontent] 屬性 → 權重 (0,1,x)，
+   剛好壓過 main.css 的 a / button / nav ul (0,0,x)，又低於下方官網的 class 規則 (0,2,0)。
+   ⚠️ 不可寫成 `.c-header a` 之類：權重會變 (0,2,1)，反過來蓋掉 .container 置中、
+   .c-nav__submenu padding、.btn--primary 白字等官網規則。 */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+header {
+  font-family: var(--font-base);
+  font-size: var(--fs-base);
+  line-height: 1.75;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+ul { list-style: none; padding: 0; }
+/* main.css 的 clearfix：nav ul:before/:after { content:""; display:block } 會變成 flex 項目 */
+ul::before, ul::after { content: none; display: none; }
+/* main.css：a { transition: all .3s; outline:none } */
+a { color: inherit; text-decoration: none; transition: none; }
+img { display: block; max-width: 100%; border: 0; }
+/* main.css：button { display:block; height:33px; padding:0 10px; color:#595959 } */
+button {
+  height: auto;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* -- §3 Utilities：外部連結標記 ↗ ----------------------------------------- */
+.ext::after {
+  content: "\2197";
+  display: inline-block;
+  margin-inline-start: .3em;
+  font-size: .85em;
+  transform: translateY(-1px);
+}
+
+/* -- §4 Layout ----------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--sp-5);
+}
+
+/* =========================================================================
+   §6 Header / Nav
+   ========================================================================= */
+.c-header {
+  /* ⚠️ 本站：官網為 position:sticky，理由見檔頭 */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  background: rgba(255, 255, 255, .92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: saturate(140%) blur(8px);
+}
+
+.c-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  height: var(--header-h);
+}
+
+.c-logo { display: flex; align-items: center; }
+.c-logo__mark {
+  width: 58px; height: 59px;
+  mix-blend-mode: multiply;
+}
+@media (max-width: 1024px) {
+  .c-logo__mark { width: 46px; height: 47px; }
+}
+
+/* -- 主選單（雙層下拉） -- */
+.c-nav { display: flex; }
+.c-nav__list { display: flex; align-items: center; gap: var(--sp-6); }
+.c-nav__item { position: relative; }
+.c-nav__item--external { display: none; }
+
+.c-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  height: var(--header-h);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: .02em;
+  color: var(--ink);
+  transition: color var(--dur) var(--ease);
+}
+.c-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 50%; right: 50%; bottom: 30px;
+  height: 1px;
+  background: var(--brand-600);
+  transition: left var(--dur) var(--ease), right var(--dur) var(--ease);
+}
+.c-nav__link:hover,
+.c-nav__item.is-active > .c-nav__link { color: var(--brand-600); }
+.c-nav__link:hover::after,
+.c-nav__item.is-active > .c-nav__link::after { left: 0; right: 0; }
+/* 「線上購物」的 ↗ 也用 ::after，底線規則不套用在它身上 */
+.c-nav__link.ext::after { position: static; height: auto; background: none; }
+
+.c-nav__caret { font-size: .65em; color: var(--ink-50); transition: transform var(--dur) var(--ease); }
+
+.c-nav__submenu {
+  position: absolute;
+  top: calc(100% - 8px);
+  left: 0;
+  min-width: 224px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--sp-2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility var(--dur);
+}
+.c-nav__item.has-children:hover > .c-nav__submenu,
+.c-nav__item.has-children:focus-within > .c-nav__submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.c-nav__item.has-children:hover > .c-nav__link .c-nav__caret,
+.c-nav__item.has-children:focus-within > .c-nav__link .c-nav__caret { transform: rotate(180deg); }
+
+.c-nav__subitem a {
+  display: block;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--ink-70);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.c-nav__subitem a:hover { background: var(--brand-050); color: var(--brand-700); }
+
+/* -- 右側 CTA（桌機） -- */
+.c-header__cta { display: flex; align-items: center; gap: var(--sp-3); }
+
+/* -- 漢堡按鈕（平板／手機） -- */
+.c-hamburger {
+  display: none;
+  width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.c-hamburger__box { position: relative; width: 20px; height: 14px; }
+.c-hamburger__box span {
+  position: absolute; left: 0; width: 100%; height: 2px;
+  background: var(--ink); border-radius: var(--radius-sm);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), top var(--dur) var(--ease);
+}
+.c-hamburger__box span:nth-child(1) { top: 0; }
+.c-hamburger__box span:nth-child(2) { top: 6px; }
+.c-hamburger__box span:nth-child(3) { top: 12px; }
+.c-header.is-open .c-hamburger__box span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+.c-header.is-open .c-hamburger__box span:nth-child(2) { opacity: 0; }
+.c-header.is-open .c-hamburger__box span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+@media (max-width: 1024px) {
+  .c-header__row { height: var(--header-h-mobile); }
+  .c-header__cta { display: none; }
+  .c-hamburger { display: inline-flex; }
+
+  /* 抽屜：absolute + top:100% 貼在 CTA 條下方，clip-path 收合（理由見官網 base.css 註解） */
+  .c-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100vh - var(--header-h-mobile) - var(--ctabar-h));
+    height: calc(100dvh - var(--header-h-mobile) - var(--ctabar-h));
+    display: block;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: var(--sp-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: clip-path var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  }
+  .c-header.is-open .c-nav {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .c-nav__list { flex-direction: column; align-items: stretch; gap: 0; }
+  .c-nav__item--external { display: block; }
+  .c-nav__item { border-bottom: 1px solid var(--line-soft); }
+  .c-nav__link { display: flex; height: auto; padding: var(--sp-4) var(--sp-1); justify-content: space-between; }
+  .c-nav__link::after { display: none; }
+  .c-nav__link.ext::after { display: inline-block; }
+
+  .c-nav__submenu {
+    position: static;
+    display: none;
+    opacity: 1; visibility: visible; transform: none;
+    box-shadow: none; border: 0;
+    background: var(--fill-hover);
+    margin-bottom: var(--sp-2);
+  }
+  .c-nav__item.is-expanded .c-nav__submenu { display: block; }
+  .c-nav__item.is-expanded > .c-nav__link .c-nav__caret { transform: rotate(180deg); }
+}
+
+/* =========================================================================
+   §7 Mobile CTA bar
+   ========================================================================= */
+.c-header__ctabar {
+  display: none;
+  height: var(--ctabar-h);
+  border-top: 1px solid var(--line-soft);
+}
+@media (max-width: 1024px) {
+  .c-header__ctabar { display: grid; grid-template-columns: 1fr; }
+  .c-header__ctabar a {
+    display: flex; align-items: center; justify-content: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-sm); font-weight: 600;
+    background: var(--brand-600); color: #fff;
+  }
+}
+
+/* =========================================================================
+   §10 按鈕（只取 header 用到的 primary / line / sm）
+   ========================================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  padding: .9em 1.7em;
+  font-family: var(--font-base);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: .03em;
+  line-height: 1.75;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn--primary {
+  background: var(--brand-600);
+  color: #fff;
+  border-color: var(--brand-600);
+}
+.btn--primary:hover { background: var(--brand-700); border-color: var(--brand-700); }
+.btn--line {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn--line:hover { border-color: var(--ink-50); background: var(--fill-hover); }
+.btn--sm { padding: .6em 1.2em; font-size: var(--fs-eyebrow); }

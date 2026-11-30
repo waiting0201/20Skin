@@ -8,7 +8,7 @@ related_docs:
   - blueprints/README.md
   - old/modernization.md
 keywords: [status, 狀態, 進度, todo, backlog, in-progress, blocked, done, roadmap]
-last_updated: 2026-11-30T12:00+08:00
+last_updated: 2026-11-30T20:10+08:00
 ---
 
 > 本檔由 Claude **自動維護**。任務開始/完成/卡住都必須更新。詳細規則見 [../CLAUDE.md](../CLAUDE.md) 「狀態追蹤規則」。
@@ -105,6 +105,10 @@ last_updated: 2026-11-30T12:00+08:00
 
 ## ✅ Recently Done
 
+- [x] **客戶前台 header 樣式改成跟正式官網一樣** — Done 2026-11-30 [design/frontend-customer.md](design/frontend-customer.md) §外殼／視覺
+  - **緣起**：選單內容對齊後，使用者指出 header 樣式仍跟官網不同（我們沿用舊 `_Header` markup + `main.css`）。
+  - **改動**：新增 `layout/site-header/` 元件，照抄官網 `SiteHeader.vue` + `base.css` 相關章節；舊 `#header`/`#sideBar` 移除；行動版改官網下拉抽屜，登出移到抽屜尾端。刻意差異：「立即預約」改站內連結不加 ↗、定位用 fixed（配合各頁舊留白）。
+  - **驗證**：`ng build` 通過；Chrome 1400px 以 JS 量測官網與本機各元素尺寸／字型／顏色／padding 全數一致（僅「立即預約」少 ↗）；500px 寬測抽屜開合、手風琴子選單、點「立即預約」收抽屜（測出並修好未登入時抽屜不收的 bug）。**未做**：登入後各頁逐頁目視、iOS Safari 實機。
 - [x] **客戶前台 header 選單換成新官網（20Skin-website）結構** — Done 2026-11-30 [design/frontend-customer.md](design/frontend-customer.md) §外殼／視覺
   - **緣起**：官網改版為 `20Skin-website`（Nuxt），2026-10-29 先在 `staging` 分支把 header／側欄選單改成照抄新官網 `menu.json`（commit `04fcd27`），因新網址在舊 PHP 站會 404 而卡在 Blocked。
   - **解除**：使用者告知新官網已上線 → merge `staging` 回 `main` 並 push（push 觸發 `deploy-web-customer`）。

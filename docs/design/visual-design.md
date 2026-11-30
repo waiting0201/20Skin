@@ -10,7 +10,7 @@ related_docs:
   - frontend-backend.md
   - ../old/design/visual-design.md
 keywords: [visual, design, tailwind, smartadmin, main.css, 視覺不改, 品牌識別, brand token]
-last_updated: 2026-07-03
+last_updated: 2026-11-30
 status: draft
 ---
 
@@ -40,7 +40,7 @@ status: draft
 | `.time-btn` / `.js-active` | **`.time-btn` / `.time-btn.is-active`**（`border #7c8796` → hover/選取反白） | 時段可選 / 已選 / `:disabled` 不可選 |
 | `.online-list-tb table` / `.blue-line` | **`.skin-table`**（thead 藍底白字、列 hover `#dcf1ff`） | 預約清單表 |
 
-> 行銷外框（`_Header` 導覽 + `_Sidebar` 手機滑出 + `_Footer`）實作於 `app.html` / `app.ts`，連結指向 `www.20skin.tw`；手機漢堡開合右側滑出選單（`專業服務`/`臻美分享` 可展開）。
+> 行銷外框：**header 自 2026-11-30 起照抄正式官網（`20Skin-website` 的 `SiteHeader` + `base.css` 設計語彙：品牌藍 `#2C5F8A`、系統黑體、88px 頂欄、雙層下拉、≤1024px 漢堡下拉抽屜＋滿版「立即預約」條）**，實作於 `layout/site-header/`，樣式只作用於 header、不影響頁面本體仍沿用的舊 `main.css`；詳見 [frontend-customer.md](frontend-customer.md) §外殼／視覺。`_Footer` 仍為舊版空殼。
 
 ## 後台視覺策略（2026-07-03 決策，取代舊「SmartAdmin → Tailwind」通用重現）
 
@@ -92,7 +92,8 @@ Tailwind 預設（sm640/md768/lg1024/xl1280）≈ 舊自訂斷點，幾乎無需
 ## 圖片資產
 舊 `~/Upload/{Branchs|Categorys|Questions}` 與 `~/Content/images` → 動態圖改走 Blob URL（[infrastructure.md](infrastructure.md)）；靜態裝飾圖放各 SPA `public/`。
 - **已複製到 `web-customer/public/`**（全部取自舊 `Content/images/`）：`favicon.ico`、`images/logo.jpg`(+2x)、`images/online/*`（含登入 `in-pro.jpg`、科別卡 `*-clinic-*.jpg` 等全套）、`images/sprite/*`（Line/看診進度/關閉/側欄箭頭等 icon）、`images/sprite.png`(+2x)、`images/arrow_select.png`。
-- 側欄 Line/看診進度/關閉鈕/展開箭頭改用 `images/sprite/icon_*.png`（對應舊 sprite background）。
+- 舊側欄 Line/看診進度/關閉鈕/展開箭頭的 `images/sprite/icon_*.png` 已隨側欄移除而不再使用（檔案保留）。
+- `images/logo-mark.jpg`：官網 header 用的方形 logo（取自 `20Skin-website` `public/assets/logo.jpg`，2026-11-30），與舊橫式 `images/logo.jpg` 不同張。
 - 分院/項目卡圖（`Branch.photo` / `Category.photo`）舊系統為 `~/Upload/` **動態上傳檔，不在 repo**；前端以 `[src]="photo"` 綁定，Blob URL 串接後即顯示，未提供時卡片以名稱遮罩呈現。
 
 ## 對應舊系統

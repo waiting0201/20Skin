@@ -32,17 +32,21 @@ Angular standalone components · **signals**（state/computed/effect）· Reacti
 
 ## 外殼 / 視覺（已實作）
 
-- **外框**：`app.ts` + `app.html` 重現舊 `_Layout`/`_Header`/`_Sidebar`/`_Footer`——`<div id="wrapper">` 包含 `<header class="scroll" id="header">` + `<router-outlet>` + `<footer id="footer">`，外接 `<div id="sideBar">`。
-- **導覽列**：沿用 `_Header.cshtml` 的 markup 與 class（`#header > .header_inner > .head_logo + .head_nav + #btn_menu`），樣式不動。
-  - **選單內容（2026-10-29 決策，新官網上線後於 2026-11-30 merge 回 `main`）**：官網改版為 `20Skin-website`（Nuxt），選單照抄**正式站 `www.20skin.tw` 實際 header**：品牌理念（含新中式美學、彩妝式輕醫美）／肌膚困擾／專業服務（針劑微整、雷射光電、抗老緊皺、膚質管理）／醫師團隊／臻美分享／允赫齒科／常見問題／診所據點，最後是「線上購物」（外連 20skinshop.com）。
+- **外框**：`app.ts` + `app.html`——`<div id="wrapper">` 包含 `<app-site-header>` + `<router-outlet>` + `<footer id="footer">`。
+- **Header（2026-11-30 決策：樣式改成跟正式官網一樣）**：`layout/site-header/`（`SiteHeader` 元件）照抄官網 `20Skin-website` 的 `SiteHeader.vue` 標記與 `base.css` §1 Tokens／§6 Header·Nav／§7 Mobile CTA bar／§10 按鈕，class 名稱保持一致（`c-header`/`c-nav`/`c-hamburger`/`btn--primary`…），方便日後對照同步。取代原本照搬舊 `_Header`/`_Sidebar` 的 markup（`#header`/`.head_nav`/`#sideBar` 已移除）。
+  - **桌機**：logo（官網的方形 logo `images/logo-mark.jpg`，連回官網首頁）＋ 雙層下拉主選單（CSS `:hover`/`:focus-within`）＋ 右側「立即預約」「線上購物 ↗」。
+  - **≤1024px**：漢堡開合下拉抽屜（`open()` signal、手風琴子選單 `expanded()`；有子選單的頂層項目在行動版點了是展開不是跳頁）＋ 底下滿版「立即預約」條；抽屜開著鎖背景捲動。官網這部分行為原本在它的 `assets/app.js`，這裡用 signal 重寫。
+  - **與官網的刻意差異**：①**「立即預約」**官網是外連本系統（有 ↗），在本系統內改成 `routerLink="/"` 站內連結、不加 ↗（桌機按鈕因此比官網窄 20px）；點下去會直接 `close()` 抽屜——未登入時 guard 會把 `/` 導回目前的 `/login`，網址不變就沒有 `NavigationEnd`，只靠 router 事件收不起來。②**定位 `fixed`**（官網 `sticky`）：各頁沿用舊版版型，上方留白（如 `.block-online .block-item` 的 `padding-top:10em`）是替舊的 fixed header 預留的，改 sticky 會多出一段空白。③抽屜尾端多一個**登出**（僅登入後）。
+  - **與舊 `main.css` 的隔離**：元件為 Emulated encapsulation；檔頭一段 reset 一律用**單純元素選擇器**（`a`、`button`、`ul::before`…，加上 `[_ngcontent]` 後權重 (0,1,x)），剛好壓過 main.css 的 `a{transition:all}`、`button{height:33px}`、`nav ul:before/:after` clearfix，又低於官網 class 規則 (0,2,0)。⚠️ 寫成 `.c-header a` 這種會變 (0,2,1)，反過來蓋掉 `.container` 置中、`.c-nav__submenu` padding、`.btn--primary` 白字（實際踩過）。
+  - **驗證方式**：1400px 寬下以同一段 JS 量官網與本機的 container／logo／選單／下拉／按鈕的位置、尺寸、字級、字重、顏色、padding，除上述「立即預約」寬度外全數一致（x 座標差 7px 是官網頁面有捲軸）。
+  - 線上購物在桌機是頂欄按鈕、行動版才出現在抽屜尾端（`.c-nav__item--external`），同官網。舊側欄的「四季專人諮詢／看診進度、二林線上預約／看診進度」連結隨側欄一起拿掉（官網 header 也沒有這些）。
+- **選單內容**：資料集中在 `site-header.ts` 的 `nav` 陣列，桌機選單與行動抽屜共用。路徑寫站內路徑，再由 `url()` 前綴 `https://www.20skin.tw` 轉成絕對網址。
+  - 照抄**正式站 `www.20skin.tw` 實際 header**（2026-10-29 決策、新官網上線後 2026-11-30 merge 回 `main`）：品牌理念（含新中式美學、彩妝式輕醫美）／肌膚困擾／專業服務（針劑微整、雷射光電、抗老緊皺、膚質管理）／醫師團隊／臻美分享／允赫齒科／常見問題／診所據點。
   - ⚠️ **以正式站為準，不是 repo 的 `menu.json`**：上線前照抄的 `apps/web/content/menu.json` 只是快照，上線時官網後台已改過選單（專業服務子項改名改序、「案例分享」換成「允赫齒科」`/dental/`），2026-11-30 merge 前比對正式站才發現並對齊。下次同步請直接看正式站 HTML。
-  - 選單資料集中在 `app.ts` 的 `nav` 陣列，header 與 `#sideBar` 都由它 `@for` 產生，不再各寫一份。路徑寫站內路徑，再由 `url()` 前綴 `https://www.20skin.tw` 轉成絕對網址。
-  - 舊的「預約聯繫」（`routerLink="/"`）拿掉了，因為新官網沒有這一項，官網上的「立即預約」本來就連到本系統。原本放在 `index2.php#about` 這類舊 PHP 網址的連結全部換成新網址。
   - ⚠️ 新官網的選單可以在它的後台編輯（`MenuItems`），那邊改了這裡**不會自動同步**，得手動更新 `nav`。之所以寫死不去抓：兩個系統分開部署，選單也不常改，為了它跨站抓資料不划算。
-- **側欄開關**：`#sideBar` 預設 `display:none`（main.css 規則），用 signal `sidebarOpen()` 控制 `[style.display]`（舊版純 jQuery `.show()/.hide()`，無對應 CSS class）。`#btn_menu (click)` 觸發 `toggleSidebar()`；`.btn_close (click)` 觸發 `closeSidebar()`。子選單展開狀態沿用 `expanded()` signal + `[style.display]` 控制 `.second-list`。
 - **Templates**：各頁 template 還原舊 `.cshtml` 的 HTML 結構與 class，Razor 語法換成 Angular 綁定，完全無 Tailwind utility class。
 - **登入雙鈕**：`Login` 保留舊「預約查詢 / 進入預約」兩鈕，`submit(dest)` 控制登入後導向（`/appointments` vs `/`）。
-- **登出（舊系統無，新增；2026-07-02 決策：移出 header）**：不再放在 `#header .head_nav`（避免與行銷導覽列混雜）。手機版仍掛在 `app.ts` 控制的 `#sideBar` 選單尾端（`logout()` 關側欄後呼叫 `AuthService.logout()`）。桌面版改放在 `IndexComponent`（`/`，`authGuard` 保護、恆已登入）的 `.title-block`（「選擇預約診所」）內、以 `position:absolute` 貼右側顯示「登出」連結，直接呼叫 `auth.logout()`（清 token → 導 `/login`）；樣式為該元件 scoped styles，不影響其他頁面共用的 `.title-block`。
+- **登出（舊系統無，新增；2026-07-02 決策：移出 header 主選單）**：不放在桌機主選單（避免與行銷導覽列混雜）。行動版掛在 `SiteHeader` 抽屜尾端（`logout()` 收抽屜後呼叫 `AuthService.logout()`）。桌面版放在 `IndexComponent`（`/`，`authGuard` 保護、恆已登入）的 `.title-block`（「選擇預約診所」）內、以 `position:absolute` 貼右側顯示「登出」連結，直接呼叫 `auth.logout()`（清 token → 導 `/login`）；樣式為該元件 scoped styles，不影響其他頁面共用的 `.title-block`。
 
 ## 路由 / 元件對照（對應舊 Views/MainMs）
 
