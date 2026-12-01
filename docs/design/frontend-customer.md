@@ -12,7 +12,7 @@ related_docs:
   - ../old/design/frontend-customer.md
   - ../blueprints/customer-booking.md
 keywords: [frontend, customer, angular, signals, spa, main.css, reservation-store, recaptcha]
-last_updated: 2026-11-30
+last_updated: 2026-12-01
 status: draft
 ---
 
@@ -29,6 +29,7 @@ Angular standalone components · **signals**（state/computed/effect）· Reacti
 - **原因**：Tailwind 重建版仍有細微視覺差異；改用原檔求像素一致，不另維護 token 重建。
 - **字型**：`main.css` 內 `@font-face` 格式為 `embedded-opentype`（舊 .ttf 以此宣告），現代瀏覽器不載入，沿用系統 fallback——與舊站行為相同（舊站字型本就不穩定），不複製 27MB .ttf。
 - **圖片路徑**：`main.css` 內 `url(../images/...)` → 相對解析到 `public/images`（已存在），最多 404 無害警告。
+- **二林實景圖（2026-12-01）**：使用者提供二林照片取代舊裝飾圖，皆裁成與舊圖相同比例（`img.online-p` 為 `width:100%` 依原比例撐高，比例不同會跳版）、2 倍解析度：登入頁 `online/erlin-login.jpg`（740×942，取代 `in-pro.jpg`，全站共用）；分院卡 `online/erlin-branch.jpg`（866×574，招牌照，**僅二林．四季**，優先於 API photo）；健保門診卡 `online/erlin-clinic.jpg`（866×596，**僅二林**，其他分院仍用 `4g-clinic-c.jpg`）。二林判斷沿用 `ERLIN_BRANCH_ID`（= infra 參數 `Ch`）。
 
 ## 外殼 / 視覺（已實作）
 

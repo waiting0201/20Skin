@@ -23,7 +23,7 @@ import { ClinicCode } from '../../core/models';
           <div class="block-con">
             <ul>
               <li>
-                <div class="pic"><img class="online-p" src="/images/online/4g-clinic-c.jpg" alt="健保門診"></div>
+                <div class="pic"><img class="online-p" [src]="skinImage()" alt="健保門診"></div>
                 <div class="title">健保門診</div>
                 <div class="btn"><a href="javascript:;" (click)="select('Skin')">選擇</a></div>
               </li>
@@ -43,6 +43,16 @@ export class ClinicComponent {
 
   constructor() {
     if (!this.store.branch()) this.router.navigate(['/']);
+  }
+
+  /** 二林．四季分院（同 complete.ts 的 ERLIN_BRANCH_ID）。 */
+  private readonly ERLIN_BRANCH_ID = 'c59d0277-bd0e-48f8-aece-9a4a47e5f2a3';
+
+  /** 健保門診卡圖：二林用診所實景圖（2026-12-01 使用者提供），其餘分院沿用舊圖。 */
+  skinImage(): string {
+    return this.store.branch()?.branchId === this.ERLIN_BRANCH_ID
+      ? '/images/online/erlin-clinic.jpg'
+      : '/images/online/4g-clinic-c.jpg';
   }
 
   select(c: ClinicCode) {

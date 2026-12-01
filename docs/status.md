@@ -8,7 +8,7 @@ related_docs:
   - blueprints/README.md
   - old/modernization.md
 keywords: [status, 狀態, 進度, todo, backlog, in-progress, blocked, done, roadmap]
-last_updated: 2026-11-30T20:10+08:00
+last_updated: 2026-12-01T09:45+08:00
 ---
 
 > 本檔由 Claude **自動維護**。任務開始/完成/卡住都必須更新。詳細規則見 [../CLAUDE.md](../CLAUDE.md) 「狀態追蹤規則」。
@@ -105,6 +105,8 @@ last_updated: 2026-11-30T20:10+08:00
 
 ## ✅ Recently Done
 
+- [x] **客戶前台換上二林實景圖（登入頁／分院卡／健保門診卡）** — Done 2026-12-01 [design/frontend-customer.md](design/frontend-customer.md) §二林實景圖
+  - 登入頁全站換圖；分院卡與健保門診卡僅二林．四季換圖（依 `ERLIN_BRANCH_ID`），其他分院不變。原圖 8–10MB 已裁成舊圖比例並壓到 43–114KB。`ng build` 通過。
 - [x] **客戶前台 header 樣式改成跟正式官網一樣** — Done 2026-11-30 [design/frontend-customer.md](design/frontend-customer.md) §外殼／視覺
   - **緣起**：選單內容對齊後，使用者指出 header 樣式仍跟官網不同（我們沿用舊 `_Header` markup + `main.css`）。
   - **改動**：新增 `layout/site-header/` 元件，照抄官網 `SiteHeader.vue` + `base.css` 相關章節；舊 `#header`/`#sideBar` 移除；行動版改官網下拉抽屜，登出移到抽屜尾端。刻意差異：「立即預約」改站內連結不加 ↗、定位用 fixed（配合各頁舊留白）。

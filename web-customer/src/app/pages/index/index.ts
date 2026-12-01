@@ -68,11 +68,16 @@ export class IndexComponent {
     });
   }
 
+  /** 二林．四季分院（同 complete.ts 的 ERLIN_BRANCH_ID）。 */
+  private readonly ERLIN_BRANCH_ID = 'c59d0277-bd0e-48f8-aece-9a4a47e5f2a3';
+
   /**
-   * 分院卡圖：API 有提供 Blob URL 則用之，否則套用舊 online/clinic-chose-*.jpg 裝飾圖。
+   * 分院卡圖：二林．四季固定用招牌實景圖（2026-12-01 使用者提供）；
+   * 其餘分院 API 有提供 Blob URL 則用之，否則套用舊 online/clinic-chose-*.jpg 裝飾圖。
    * 舊 `~/Upload/Branchs/` 上傳檔不在 repo，故以同套舊裝飾圖按序對應。
    */
   cardImage(b: Branch, i: number): string {
+    if (b.branchId === this.ERLIN_BRANCH_ID) return '/images/online/erlin-branch.jpg';
     if (b.photo && /^https?:\/\//.test(b.photo)) return b.photo;
     return `/images/online/clinic-chose-0${(i % 3) + 1}.jpg`;
   }
