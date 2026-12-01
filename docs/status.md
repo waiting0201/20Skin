@@ -8,7 +8,7 @@ related_docs:
   - blueprints/README.md
   - old/modernization.md
 keywords: [status, 狀態, 進度, todo, backlog, in-progress, blocked, done, roadmap]
-last_updated: 2026-12-01T09:45+08:00
+last_updated: 2026-12-01T10:30+08:00
 ---
 
 > 本檔由 Claude **自動維護**。任務開始/完成/卡住都必須更新。詳細規則見 [../CLAUDE.md](../CLAUDE.md) 「狀態追蹤規則」。
@@ -105,6 +105,9 @@ last_updated: 2026-12-01T09:45+08:00
 
 ## ✅ Recently Done
 
+- [x] **修：二林門診手術有排班但客戶端顯示無時段（容量跨排班誤算）** — Done 2026-12-01 [blueprints/customer-booking.md](blueprints/customer-booking.md) §容量、[gotchas.md](gotchas.md) §同日多張排班共用 PeriodID
+  - **根因**：前台時段查詢與建立閘門的「已用人數」只依 `PeriodID`，把同日一般門診排班的預約算進門診手術排班（12/8 16:00 一般門診已有 1 人 → 門診手術容量 1 被判額滿）。改為加上 `RosterID` 範圍，回到舊系統與後台容量表的口徑。
+  - **驗證**：`dotnet build` 0 錯誤；本機 DB 以修正後 SQL 查 12/8 門診手術 → 16:00 容量 1／已用 0（會顯示）；未來有效預約無 `RosterID` 為 NULL 者。**未做**：前台瀏覽器實測、部署正式。
 - [x] **客戶前台換上二林實景圖（登入頁／分院卡／健保門診卡）** — Done 2026-12-01 [design/frontend-customer.md](design/frontend-customer.md) §二林實景圖
   - 登入頁全站換圖；分院卡與健保門診卡僅二林．四季換圖（依 `ERLIN_BRANCH_ID`），其他分院不變。原圖 8–10MB 已裁成舊圖比例並壓到 43–114KB。`ng build` 通過。
 - [x] **客戶前台 header 樣式改成跟正式官網一樣** — Done 2026-11-30 [design/frontend-customer.md](design/frontend-customer.md) §外殼／視覺

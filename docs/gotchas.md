@@ -11,7 +11,7 @@ related_docs:
   - design/security.md
   - old/gotchas.md
 keywords: [gotchas, 陷阱, 踩雷, 反模式, 新系統]
-last_updated: 2026-08-03T17:37+08:00
+last_updated: 2026-12-01T10:30+08:00
 ---
 
 > 新系統陷阱。**舊系統**陷阱見 [old/gotchas.md](old/gotchas.md)（含 reused DB 既有怪癖：時間戳命名不一致、無 FK、列舉值散落等，沿用時務必先讀）。
@@ -109,6 +109,11 @@ last_updated: 2026-08-03T17:37+08:00
 - 容器建為 `PublicAccessType.Blob`（`<img>` 直接讀）。**匿名只能讀**；刪除要用帳戶金鑰/SAS（測試清理時用 SDK 帶金鑰，別用匿名 DELETE，會 403）。
 
 ## 預約時段 / 門診號
+
+### 同日多張排班共用 PeriodID——容量必須以 RosterID 為範圍（2026-12-01）
+- **症狀**：二林 12/8 後台已排「門診手術」16:00（容量 1、後台容量表顯示剩 1），客戶端選門診手術卻顯示「此日期無可預約時段」。
+- **原因**：`Periods` 屬分院層級，同分院同日的一般排班與門診手術排班共用同一組 `PeriodID`。前台 `GetTimeSlotsAsync` 與 `CreateAsync` 容量閘門只用 `PeriodID` 加總已用人數 → 一般門診 16:00 的 1 筆預約被算進門診手術 16:00，判為額滿。舊系統（`roster.Appointments`）與後台容量表本來就以排班為範圍，屬新系統退化。
+- **修法/預防**：已用人數一律加 `a.RosterID = r.RosterID`。門診號空缺掃描刻意維持只看 `PeriodID`。
 
 ### 二林 Periods 也全綁 OutpatientTimes——不可用「有無綁定」判斷分院模式（2026-07-04）
 - **症狀**：以「時段有 `outpatientTimeTitle` 就是台中早晚診」做資料驅動判斷，二林會誤顯示「選擇早晚診」與「早上/下午/晚上」按鈕（時段選擇、完成/詳情頁時間欄同時中招）。

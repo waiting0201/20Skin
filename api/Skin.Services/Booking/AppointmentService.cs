@@ -87,11 +87,12 @@ public sealed partial class AppointmentService(
         {
             // 容量重查（交易內，防超賣）。以「人數」為單位：已用＝當日該段 Status=1 預約的 Amount 合計
             // （非筆數），加上本次 req.Amount 不得超過時段容量 Patients。否則單筆多人預約可塞爆 1 人時段。
+            // 範圍限定同一排班（RosterID）：同日多張排班共用 PeriodID 時各自計算容量（見 BookingService.GetTimeSlotsAsync）。
             var used = await conn.ExecuteScalarAsync<int>(new CommandDefinition("""
                 SELECT COALESCE(SUM(Amount), 0) FROM Appointments
-                WHERE PeriodID = @PeriodId AND Status = @active
+                WHERE PeriodID = @PeriodId AND RosterID = @RosterId AND Status = @active
                   AND AppointmentDate >= @dayStart AND AppointmentDate < @dayEnd
-                """, new { req.PeriodId, active = AppointmentStatus.Active, dayStart, dayEnd }, tx, cancellationToken: ct));
+                """, new { req.PeriodId, ctx.RosterId, active = AppointmentStatus.Active, dayStart, dayEnd }, tx, cancellationToken: ct));
             if (used + req.Amount > ctx.Capacity)
             {
                 var remaining = Math.Max(0, ctx.Capacity - used);

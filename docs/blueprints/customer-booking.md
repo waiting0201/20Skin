@@ -15,7 +15,7 @@ related_docs:
   - sms-reminder.md
   - questionnaire.md
 keywords: [booking, appointment, capacity, outpatient-number, duplicate, cancel, doctor, designated, numbered-slot, erlin-mode, closed-branch, 關閉預約, 台中關閉]
-last_updated: 2026-11-04
+last_updated: 2026-12-01
 ---
 
 ## 台中院永久關閉線上預約（2026-11-04 決策）
@@ -129,6 +129,8 @@ last_updated: 2026-11-04
 ## 設計決策（必保留業務邏輯）
 - **容量（以「人數」計，2026-07-22 修正）**：`capacity = RosterPeriods.Patients ?? Periods.Patients`；已用 `= COALESCE(SUM(Amount),0)`（**當日該段 Status=1 預約的預約人數合計，非筆數**）；建立閘門為 `used + req.Amount > capacity` 即擋（回 `FULL`，帶「僅剩 N 個名額」）。
   - **背景**：`Appointments.Amount` 新系統語意＝「預約人數」（單筆可多人）。舊系統／本頁初版沿用 `COUNT(*)`（筆數）＝把每筆當佔 1 名額，且未把本次 `req.Amount` 納入比對 → 時段設 1 人時，前台輸入 3 人仍可預約成功（1 人時段被塞 3 人）。
+  - **已用以「排班」為範圍（2026-12-01 修正）**：已用只加總 `RosterID = 該排班 AND PeriodID = 該段` 的預約（舊系統 `roster.Appointments.Count(...)`、後台 `GetPeriodAmountsAsync` 依 `PeriodID, RosterID` 分組皆同）。原前台 `GetTimeSlotsAsync` 與建立閘門只看 `PeriodID` → 同分院同日多張排班共用同組時段時（二林一般排班＋「門診手術」排班），一般門診 16:00 有 1 人就讓門診手術 16:00（容量 1）被判額滿，客戶端顯示「此日期無可預約時段」。見 [gotchas.md](../gotchas.md) §同日多張排班共用 PeriodID。
+  - **門診號配號不受影響**：`OutpatientNum` 空缺掃描仍依 `PeriodID` 跨排班（避免同時段號碼重複）。
   - **三處同步以人數計**：`AppointmentService.CreateAsync`（閘門）、`BookingService.GetTimeSlotsAsync`（前台餘額/額滿排除）、`AppointmentAdminService.GetPeriodAmountsAsync`（後台名額統計，刻意偏離舊系統 COUNT 照抄以與前台一致）。前台 `appointment-form` 人數框加 `[max]=剩餘名額` 前擋（後端仍為權威）。見 [gotchas.md](../gotchas.md) §時段容量閘門原以「筆數」計。
 - **自動門診號**（2026-07-04 收斂為「配號時段」）：`Branchs.IsAutoRowNumber=true` **且** `COALESCE(RosterPeriods.StartNumber, Periods.StartNumber)` 有值才配號，從該 StartNumber 起每次 +2 取偶數，掃描現有 `OutpatientNum` 找首個空缺；StartNumber 為空的時段不配號（台中比照二林的細時段），呈現亦以此判斷（見上方「台中特定診療項目二林模式」段）。
 - **重複預約限制**：台中同診別**前後 2 天內**不可重複（且不可當天）；其他分院同診別**當天**不可重複。→ **改為依 Branch 設定/DB 驅動，移除硬編碼 GUID**（舊 `e65f4720…`）。

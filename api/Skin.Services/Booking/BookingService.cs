@@ -59,8 +59,10 @@ public sealed class BookingService(IDbConnectionFactory db, BookingOptions optio
         var dayStart = date.Date;
         var dayEnd = dayStart.AddDays(1);
         // doctorId=null → 不指定（IsAppointment=0）；有值 → 指定醫師（IsAppointment=1 且 DoctorID=doctorId）。
-        // 容量＝RosterPeriods.Patients，已用＝當日該段 Status=1 預約的 Amount（人數）合計，非筆數；
+        // 容量＝RosterPeriods.Patients，已用＝該排班（RosterID）該段 Status=1 預約的 Amount（人數）合計，非筆數；
         // 與 AppointmentService.CreateAsync 的容量閘門一致，餘額才會以人數呈現（單筆可多人）。
+        // ⚠️ 必須以 RosterID 為範圍（舊系統 roster.Appointments.Count、後台容量表亦同）：同分院同日可有多張排班
+        // 共用同一組 PeriodID（例：二林一般排班與「門診手術」排班），只看 PeriodID 會把別張排班的預約算進來。
         // StartNumber（COALESCE 同 CreateAsync 配號來源）用於判斷「配號時段」：
         // 自動配號分院且 StartNumber 有值 → 早晚診呈現＋配號；否則一般時段呈現（見下方 numbered 判斷）。
         const string sql = """
@@ -73,6 +75,7 @@ public sealed class BookingService(IDbConnectionFactory db, BookingOptions optio
                    b.IsAutoRowNumber          AS IsAutoRowNumber,
                    (SELECT COALESCE(SUM(a.Amount), 0) FROM Appointments a
                      WHERE a.PeriodID = p.PeriodID
+                       AND a.RosterID = r.RosterID
                        AND a.Status = @active
                        AND a.AppointmentDate >= @dayStart AND a.AppointmentDate < @dayEnd) AS Used
             FROM Rosters r
